@@ -1,0 +1,136 @@
+import java.util.Random;
+import javax.swing.JOptionPane;
+
+public class TicTacToe {
+    private static char[] board = {'1', '2', '3', '4', '5', '6', '7', '8', '9'};
+    private static Random random = new Random();
+
+    public static void main(String[] args) {
+        JOptionPane.showMessageDialog(null, "Welcome to Tic Tac Toe!\nYou are 'X', and the computer is 'O'.");
+        playGame();
+    }
+
+    private static void playGame() {
+        while (true) {
+            playerMove();
+            if (checkWin('X')) {
+                JOptionPane.showMessageDialog(null, "You win!");
+                break;
+            }
+            if (isBoardFull()) {
+                JOptionPane.showMessageDialog(null, "It's a tie!");
+                break;
+            }
+
+            computerMove();
+            if (checkWin('O')) {
+                JOptionPane.showMessageDialog(null, "Computer wins!");
+                break;
+            }
+            if (isBoardFull()) {
+                JOptionPane.showMessageDialog(null, "It's a tie!");
+                break;
+            }
+        }
+        JOptionPane.showMessageDialog(null, "Game over!");
+    }
+
+    private static void playerMove() {
+        while (true) {
+            String input = JOptionPane.showInputDialog(getBoardString() + "\nEnter the position where you want to play:");
+            if (input == null) System.exit(0);
+
+            try {
+                int position = Integer.parseInt(input);
+                if (position >= 1 && position <= 9 && board[position - 1] == (char) (position + '0')) {
+                    board[position - 1] = 'X';
+                    JOptionPane.showMessageDialog(null, "Your move is recorded.\nNow the computer will play.");
+                    break;
+                } else {
+                    JOptionPane.showMessageDialog(null, "Invalid move! Choose an open position.");
+                }
+            } catch (NumberFormatException e) {
+                JOptionPane.showMessageDialog(null, "Invalid input! Enter a number between 1 and 9.");
+            }
+        }
+    }
+
+    private static void computerMove() {
+        int position = getWinningMove('O'); // Try to win
+        if (position == -1) {
+            position = getWinningMove('X'); // Try to block
+        }
+        if (position == -1) {
+            position = getRandomMove(); // Pick a random open spot
+        }
+
+        board[position] = 'O';
+        JOptionPane.showMessageDialog(null, "The computer has played.\n" + getBoardString());
+    }
+
+    private static int getWinningMove(char symbol) {
+        int[][] winPatterns = {
+            {0, 1, 2}, {3, 4, 5}, {6, 7, 8}, // Rows
+            {0, 3, 6}, {1, 4, 7}, {2, 5, 8}, // Columns
+            {0, 4, 8}, {2, 4, 6}  // Diagonals
+        };
+
+        for (int[] pattern : winPatterns) {
+            int count = 0;
+            int emptyIndex = -1;
+
+            for (int index : pattern) {
+                if (board[index] == symbol) {
+                    count++;
+                } else if (board[index] >= '1' && board[index] <= '9') {
+                    emptyIndex = index;
+                }
+            }
+
+            if (count == 2 && emptyIndex != -1) {
+                return emptyIndex; // Winning or blocking move found
+            }
+        }
+        return -1; // No winning move
+    }
+
+    private static int getRandomMove() {
+        int position;
+        do {
+            position = random.nextInt(9);
+        } while (board[position] == 'X' || board[position] == 'O');
+        return position;
+    }
+
+    private static boolean checkWin(char symbol) {
+        int[][] winPatterns = {
+            {0, 1, 2}, {3, 4, 5}, {6, 7, 8}, // Rows
+            {0, 3, 6}, {1, 4, 7}, {2, 5, 8}, // Columns
+            {0, 4, 8}, {2, 4, 6}  // Diagonals
+        };
+
+        for (int[] pattern : winPatterns) {
+            if (board[pattern[0]] == symbol && board[pattern[1]] == symbol && board[pattern[2]] == symbol) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isBoardFull() {
+        for (char c : board) {
+            if (c >= '1' && c <= '9') {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static String getBoardString() {
+        return " " + board[0] + " | " + board[1] + " | " + board[2] + "\n" +
+               "---+---+---\n" +
+               " " + board[3] + " | " + board[4] + " | " + board[5] + "\n" +
+               "---+---+---\n" +
+               " " + board[6] + " | " + board[7] + " | " + board[8];
+    }
+}
